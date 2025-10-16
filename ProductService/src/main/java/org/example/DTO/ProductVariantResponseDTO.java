@@ -1,0 +1,36 @@
+package org.example.DTO;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ProductVariantResponseDTO {
+    @NotNull
+    private Integer id;
+
+    @NotBlank(message = "Product name is required")
+    private String name;
+
+    @NotBlank(message = "Product description is required")
+    private String description;
+
+    @NotNull(message = "Price is required")
+    private BigDecimal price;
+
+    @NotNull(message = "Stock quantity is required")
+    private Integer stockQuantity;
+
+    @Valid
+    @Singular
+    private List<ProductImageResponseDTO> variantImages = new ArrayList<>();
+}

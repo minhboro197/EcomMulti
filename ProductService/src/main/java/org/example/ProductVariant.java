@@ -1,0 +1,63 @@
+package org.example;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "product_variant")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class ProductVariant {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @Column(name = "description", nullable = false)
+    private String description;
+
+    @Column(name = "price", nullable = false, precision = 10,scale = 2)
+    private BigDecimal price;
+
+    @Column(name = "stock_quantity")
+    private Integer stockQuantity;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "products_id", nullable = false)
+    @JsonBackReference // Add this
+    private Products productVariant;
+
+    @OneToMany(mappedBy = "productVariant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference // Add this
+    private List<ProductImage> productImageList = new ArrayList<>();
+
+    @CreationTimestamp
+    @Column(name = "create_at",nullable = true,updatable = false)
+    private LocalDateTime createAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at,")
+    private LocalDateTime updatedAt;
+
+    public void addProductImage(ProductImage image) {
+        // Add the child variant to this product's list
+        this.productImageList.add(image);
+
+        // Set this product as the parent on the variant
+        image.setProductVariant(this);
+    }
+}
