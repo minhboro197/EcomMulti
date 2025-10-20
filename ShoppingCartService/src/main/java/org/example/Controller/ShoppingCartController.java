@@ -1,7 +1,7 @@
 package org.example.Controller;
 
 import lombok.RequiredArgsConstructor;
-import org.example.grpc.HelloClientService;
+import org.example.grpc.ProductClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,10 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ShoppingCartController {
 
     @Autowired
-    private HelloClientService helloClientService;
+    private ProductClientService productClientService;
 
-    @GetMapping("/hello/{name}")
-    public String sayHello(@PathVariable String name) {
-        return helloClientService.sayHello(name);
+    @GetMapping("/hello/{productId}")
+    public String sayHello(@PathVariable String productId) {
+        System.out.println("getit");
+        return productClientService.  getProduct(productId);
     }
 }
