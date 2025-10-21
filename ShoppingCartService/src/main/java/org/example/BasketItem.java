@@ -1,11 +1,14 @@
 package org.example;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.example.ShoppingCart;
+
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "basket_item")
@@ -21,6 +24,7 @@ public class BasketItem {
     // The parent shopping cart this item belongs to
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shopping_cart_id")
+    @JsonBackReference
     private ShoppingCart shoppingCart;
 
     // The product being added to the cart
@@ -41,5 +45,8 @@ public class BasketItem {
 
     @Column(nullable = false)
     private int quantity;
+
+    @Column(nullable = false)
+    private BigDecimal price;
 
 }

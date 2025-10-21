@@ -1,6 +1,7 @@
 package org.example;
 
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,6 +31,7 @@ public class ShoppingCart {
 
     // A cart can hold many items. Changes to the cart (like deletion) will cascade to its items.
     @OneToMany(mappedBy = "shoppingCart", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonManagedReference
     private List<BasketItem> items = new ArrayList<>();
 }
 

@@ -1,4 +1,4 @@
-package Utils;
+package org.example.Utils;
 
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;

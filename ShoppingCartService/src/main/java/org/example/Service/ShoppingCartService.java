@@ -1,19 +1,57 @@
 package org.example.Service;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.BasketItem;
 import org.example.DTO.BasketItemRequestDto;
+import org.example.DTO.BasketItemResponseDto;
+import org.example.DTO.Mapper;
 import org.example.Repository.BasketItemRepository;
 import org.example.Repository.ShoppingCartRepository;
+import org.example.ShoppingCart;
+import org.example.grpc.ProductClientService;
+import org.example.grpc.UserClientService;
 import org.springframework.stereotype.Service;
+import product.ProductResponseGrpc;
 
 @Service
 @RequiredArgsConstructor
 public class ShoppingCartService {
     private final BasketItemRepository basketItemRepository;
     private final ShoppingCartRepository shoppingCartRepository;
+    private final ProductClientService productClientService;
+    private final UserClientService userClientService;
+    private final Mapper mapper;
+    public ShoppingCart createUserShoppingCart(String email){
+        Integer userId = userClientService.getUserId(email);
+        ShoppingCart shoppingCart =  shoppingCartRepository.findByUserId(userId).orElse(null);
+        if(shoppingCart == null ){
+            ShoppingCart shoppingCart1 = new ShoppingCart();
+            shoppingCart1.setUserId(userId);
+            return shoppingCartRepository.save(shoppingCart1);
+        }
+        return shoppingCart;
+    }
 
-    //public BasketItem addBasketItem(BasketItemRequestDto basketItemRequestDto){
+    public BasketItemResponseDto addBasketItem(BasketItemRequestDto basketItemRequestDto){
+        Integer userId = userClientService.getUserId(basketItemRequestDto.getEmail());
+        ShoppingCart shoppingCart =  shoppingCartRepository.findByUserId(userId).orElse(null);
+        BasketItem existingBasketItem = basketItemRepository.findByProductId(basketItemRequestDto.getProductId()).orElse(null);
+        if (existingBasketItem == null){
+            ProductResponseGrpc productResponseGrpc =  productClientService.getProduct(String.valueOf(basketItemRequestDto.getProductId()));
+            BasketItem basketItem = mapper.productGrpcToBasketEntity(productResponseGrpc, basketItemRequestDto.getQuantity());
+            basketItem.setShoppingCart(shoppingCart);
+            BasketItem savedBasketItem = basketItemRepository.save(basketItem);
+            return mapper.basketItemToBasketItemResponseDto(savedBasketItem);
+        }
+        existingBasketItem.setQuantity(existingBasketItem.getQuantity()+basketItemRequestDto.getQuantity());
+        BasketItem savedBasketItem = basketItemRepository.save(existingBasketItem);
+        return mapper.basketItemToBasketItemResponseDto(savedBasketItem);
+    }
 
-    //}
+    public void deleteBasketItem(BasketItemRequestDto basketItemRequestDto){
+        BasketItem existingBasketItem = basketItemRepository.findByProductId(basketItemRequestDto.getProductId()).orElseThrow(()-> new EntityNotFoundException("No such basket item"));
+        basketItemRepository.delete(existingBasketItem);
+    }
+
 }
