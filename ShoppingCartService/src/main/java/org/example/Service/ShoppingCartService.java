@@ -12,9 +12,16 @@ import org.example.ShoppingCart;
 import org.example.grpc.ProductClientService;
 import org.example.grpc.UserClientService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import product.ProductResponseGrpc;
+import shopping_cart.BasketItemListResponseGrpc;
+import shopping_cart.BasketItemRequestGrpc;
+import shopping_cart.DeleteResult;
+
+import java.util.List;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class ShoppingCartService {
     private final BasketItemRepository basketItemRepository;
@@ -22,6 +29,15 @@ public class ShoppingCartService {
     private final ProductClientService productClientService;
     private final UserClientService userClientService;
     private final Mapper mapper;
+
+    public BasketItemListResponseGrpc getSpecificBasketItem(String email, List<BasketItemRequestGrpc>){
+
+    }
+
+    public DeleteResult getSpecificBasketItem(){
+
+    }
+
     public ShoppingCart createUserShoppingCart(String email){
         Integer userId = userClientService.getUserId(email);
         ShoppingCart shoppingCart =  shoppingCartRepository.findByUserId(userId).orElse(null);
@@ -44,13 +60,22 @@ public class ShoppingCartService {
             BasketItem savedBasketItem = basketItemRepository.save(basketItem);
             return mapper.basketItemToBasketItemResponseDto(savedBasketItem);
         }
-        existingBasketItem.setQuantity(existingBasketItem.getQuantity()+basketItemRequestDto.getQuantity());
+        if (basketItemRequestDto.getOperation().equals("add")){
+            existingBasketItem.setQuantity(existingBasketItem.getQuantity()+basketItemRequestDto.getQuantity());
+        }else if(basketItemRequestDto.getOperation().equals("minus")){
+            if(existingBasketItem.getQuantity() > 1) {
+                existingBasketItem.setQuantity(existingBasketItem.getQuantity() - basketItemRequestDto.getQuantity());
+            }
+        }
         BasketItem savedBasketItem = basketItemRepository.save(existingBasketItem);
         return mapper.basketItemToBasketItemResponseDto(savedBasketItem);
     }
 
     public void deleteBasketItem(BasketItemRequestDto basketItemRequestDto){
-        BasketItem existingBasketItem = basketItemRepository.findByProductId(basketItemRequestDto.getProductId()).orElseThrow(()-> new EntityNotFoundException("No such basket item"));
+        Integer userId = userClientService.getUserId(basketItemRequestDto.getEmail());
+        ShoppingCart shoppingCart =  shoppingCartRepository.findByUserId(userId).orElseThrow(() -> new EntityNotFoundException("Cart not found for userId " + userId));;
+        BasketItem existingBasketItem = basketItemRepository.findByShoppingCartIdAndProductId(shoppingCart.getId(), basketItemRequestDto.getProductId()).orElseThrow(()->new EntityNotFoundException("No such item to delete"));
+        System.out.println(existingBasketItem.getId());
         basketItemRepository.delete(existingBasketItem);
     }
 

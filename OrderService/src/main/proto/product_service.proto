@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "product";
+
+// The product service definition.
+service ProductService {
+  // Obtains a product by its ID.
+  rpc GetProduct(GetProductRequest) returns (ProductResponseGrpc) {}
+}
+
+// Request message for GetProduct.
+message GetProductRequest {
+  string product_id = 1;
+}
+
+// Represents a product image.
+message ProductImageGrpc {
+  string id = 1;
+  bool is_primary = 2;
+  string image_url = 3;
+}
+
+// Response message containing product details.
+message ProductResponseGrpc {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  int32 stock_quantity = 5;
+  repeated ProductImageGrpc variant_images = 6;
+}

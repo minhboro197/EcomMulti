@@ -30,7 +30,7 @@ public class ShoppingCart {
     private Integer userId;
 
     // A cart can hold many items. Changes to the cart (like deletion) will cascade to its items.
-    @OneToMany(mappedBy = "shoppingCart", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "shoppingCart", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<BasketItem> items = new ArrayList<>();
 }
