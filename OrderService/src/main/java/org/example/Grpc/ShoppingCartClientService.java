@@ -10,7 +10,7 @@ import java.util.List;
 public class ShoppingCartClientService {
     @GrpcClient("shoppingcart-service")
     private ShoppingCartServiceGrpc.ShoppingCartServiceBlockingStub shoppingCartServiceBlockingStub;
-    public BasketItemListResponseGrpc getShoppingCartItem(List<Integer> productIds, String email){
+    public BasketItemListResponseGrpc getShoppingCartItem(String email, List<Integer> productIds){
         BasketItemListRequestGrpc.Builder basketItemListRequestGrpc = BasketItemListRequestGrpc.newBuilder().setEmail(email);
         for(Integer productId: productIds){
             BasketItemRequestGrpc basketItemRequestGrpc = BasketItemRequestGrpc.newBuilder().setProductId(productId).build();
@@ -21,7 +21,7 @@ public class ShoppingCartClientService {
         return shoppingCartServiceBlockingStub.getBasketItem(request);
     }
 
-    public DeleteResult deleteResult(List<Integer> productIds, String email){
+    public DeleteResult deleteResult(String email, List<Integer> productIds){
         BasketItemListRequestGrpc.Builder basketItemListRequestGrpc = BasketItemListRequestGrpc.newBuilder().setEmail(email);
         for(Integer productId: productIds){
             BasketItemRequestGrpc basketItemRequestGrpc = BasketItemRequestGrpc.newBuilder().setProductId(productId).build();

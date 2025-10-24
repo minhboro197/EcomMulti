@@ -21,6 +21,7 @@
         <module>ShoppingCartService</module>
         <module>OrderService</module>
         <module>ApiGateway</module>
+        <module>PaymentService</module>
     </modules>
 
 </project>

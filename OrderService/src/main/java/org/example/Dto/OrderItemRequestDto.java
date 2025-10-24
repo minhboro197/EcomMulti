@@ -8,28 +8,17 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrderItemRequestDto {
-
-    // Snap shot
-    @NotBlank(message = "No productName in the order item")
-    private String productName;
-
-    @NotNull(message = "No price per unit in the order item")
-    private BigDecimal pricePerUnit;
-
-    @NotNull(message = "No quantity in the order item")
-    private Integer quantity;
-
-    @NotBlank(message = "No image url in order item")
-    private String imageURL;
+    @NotNull(message = "No Email found")
+    private String email;
 
     @NotNull(message = "No product id in order item")
-    private Integer productId;
+    private List<Integer> productId;
 
-    private Integer orderId;
 }

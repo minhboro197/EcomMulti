@@ -3,8 +3,12 @@ package org.example.DTO;
 import org.example.BasketItem;
 import org.springframework.stereotype.Component;
 import product.ProductResponseGrpc;
+import shopping_cart.BasketItemListRequestGrpc;
+import shopping_cart.BasketItemListResponseGrpc;
+import shopping_cart.BasketItemResponseGrpc;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Component
 public class Mapper {
@@ -34,5 +38,24 @@ public class Mapper {
         basketItemResponseDto.setPrice(basketItem.getPrice());
         basketItemResponseDto.setImageUrl(String.valueOf(basketItem.getImageUrl()));
         return basketItemResponseDto;
+    }
+
+    public BasketItemListResponseGrpc toBasketItemResponseListGrpc(List<BasketItem> basketItems){
+        BasketItemListResponseGrpc.Builder listBuilder = BasketItemListResponseGrpc.newBuilder();
+
+        for (BasketItem basketItem : basketItems) {
+            BasketItemResponseGrpc basketItemResponseGrpc = BasketItemResponseGrpc.newBuilder()
+                    .setId(basketItem.getId())
+                    .setProductId(basketItem.getProductId())
+                    .setName(basketItem.getName())
+                    //.setVariantName(basketItem.getVariantName())
+                    .setImageUrl(basketItem.getImageUrl())
+                    .setQuantity(basketItem.getQuantity())
+                    .setPrice(basketItem.getPrice().doubleValue()) // simpler
+                    .build();
+
+            listBuilder.addItems(basketItemResponseGrpc);
+        }
+        return listBuilder.build();
     }
 }

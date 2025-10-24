@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 @Component
 public class Mapper {
+    /*
     private final ProductRepository productRepository; // COUPLING
 
     public Order toOrderEntity(OrderRequestDto orderRequestDTO, Users user){
@@ -41,4 +42,5 @@ public class Mapper {
         orderItem.setPricePerUnit(product.getPrice());
         return orderItem;
     }
+     */
 }

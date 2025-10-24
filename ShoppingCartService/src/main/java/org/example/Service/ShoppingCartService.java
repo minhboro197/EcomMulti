@@ -30,12 +30,22 @@ public class ShoppingCartService {
     private final UserClientService userClientService;
     private final Mapper mapper;
 
-    public BasketItemListResponseGrpc getSpecificBasketItem(String email, List<BasketItemRequestGrpc>){
-
+    public BasketItemListResponseGrpc getSpecificBasketItem(String email, List<BasketItemRequestGrpc> basketItemRequestGrpc){
+        Integer userId = userClientService.getUserId(email);
+        ShoppingCart shoppingCart =  shoppingCartRepository.findByUserId(userId).orElseThrow(()->new EntityNotFoundException("No shopping cart"));
+        List<Integer> productIds = basketItemRequestGrpc.stream()
+                .map(BasketItemRequestGrpc::getProductId)
+                .toList();
+        return mapper.toBasketItemResponseListGrpc(basketItemRepository.findAllByShoppingCartIdAndProductIdIn(shoppingCart.getId(),productIds));
     }
 
-    public DeleteResult getSpecificBasketItem(){
-
+    public void deleteSpecificBasketItem(String email, List<BasketItemRequestGrpc> basketItemRequestGrpc){
+        Integer userId = userClientService.getUserId(email);
+        ShoppingCart shoppingCart =  shoppingCartRepository.findByUserId(userId).orElseThrow(()->new EntityNotFoundException("No shopping cart"));
+        List<Integer> productIds = basketItemRequestGrpc.stream()
+                .map(BasketItemRequestGrpc::getProductId)
+                .toList();
+        basketItemRepository.deleteAllByShoppingCartIdAndProductIdIn(shoppingCart.getId(),productIds);
     }
 
     public ShoppingCart createUserShoppingCart(String email){
