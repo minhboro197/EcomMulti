@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 public class OrderConsumer {
     @KafkaListener(topics = "payment-processed", groupId = "order-group")
     public void consume(String message) {
-        System.out.println("� Received payment process message in order-group: " + message);
+        System.out.println("Received payment process message in order-group: " + message);
         // process payment logic here...
     }
 }
