@@ -32,8 +32,8 @@ public class OrderItem {
     private Integer quantity;
 
     @ManyToOne
-    @JoinColumn(name = "order_id", nullable = true)
-    private Order order;
+    @JoinColumn(name = "order_id", nullable = false)
+    private Orders orders;
 
     @Column(name = "product_id", nullable = false)
     private Integer productId;

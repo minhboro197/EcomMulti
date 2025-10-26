@@ -4,7 +4,11 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.example.Config.PaymentConfig;
+import org.example.Kafka.PaymentConsumer;
+import org.example.Kafka.PaymentProducer;
+import org.example.Service.PaymentService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,7 +23,15 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/payment")
+@RequiredArgsConstructor
 public class PaymentController {
+    private final PaymentService paymentService;
+
+    @GetMapping("/testkafka")
+    public void sendOrder(){
+        paymentService.sendPaymentCreated("payment create sent from payment service");
+    }
+
     @GetMapping("/payment_complete")
     public String paymentComplete(@RequestParam Map<String, String> allParams) {
         // allParams contains every query param
