@@ -17,8 +17,13 @@ public class UserServerService extends UserServiceGrpc.UserServiceImplBase{
     @Override
     public void getUser(UserIdRequestGrpc userIdRequestGrpc, StreamObserver<UserIdResponseGrpc> responseGrpcStreamObserver){
         Users user =  userService.getUserByEmail(userIdRequestGrpc.getEmail());
+        String address = "no address";
+        if(user.getAddress() != null){
+            address = user.getAddress();
+        }
         if (user != null){
-            UserIdResponseGrpc userIdResponseGrpc = UserIdResponseGrpc.newBuilder().setId(String.valueOf(user.getId())).build();
+            UserIdResponseGrpc userIdResponseGrpc = UserIdResponseGrpc.newBuilder().setId(String.valueOf(user.getId()))
+                    .setAddress(address).build();
             responseGrpcStreamObserver.onNext(userIdResponseGrpc);
             responseGrpcStreamObserver.onCompleted();
         }else{

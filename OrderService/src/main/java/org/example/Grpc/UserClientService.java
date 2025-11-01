@@ -10,9 +10,9 @@ import user.UserServiceGrpc;
 public class UserClientService {
     @GrpcClient("user-service")
     private UserServiceGrpc.UserServiceBlockingStub userserviceBlockingStub;
-    public Integer getUserId(String email){
+    public UserInfo getUserId(String email){
         UserIdRequestGrpc userIdRequestGrpc = UserIdRequestGrpc.newBuilder().setEmail(email).build();
         UserIdResponseGrpc userIdResponseGrpc = userserviceBlockingStub.getUser(userIdRequestGrpc);
-        return Integer.valueOf(userIdResponseGrpc.getId());
+        return UserInfo.builder().userId(Integer.valueOf(userIdResponseGrpc.getId())).address(userIdResponseGrpc.getAddress()).build();
     }
 }

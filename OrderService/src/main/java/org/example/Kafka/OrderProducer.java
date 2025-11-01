@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 public class OrderProducer {
     private final KafkaTemplate<String, String> kafkaTemplate;
 
-    public void sendOrderCreated(String orderJson) {
-        kafkaTemplate.send("order-created", orderJson);
-        System.out.println("✅ Sent message to Kafka topic 'order-created': " + orderJson);
+    public void sendOrderCreated(Integer orderId) {
+        kafkaTemplate.send("order-created", String.valueOf(orderId));
+        System.out.println("✅ Sent message to Kafka topic 'order-created': " + orderId);
     }
 }

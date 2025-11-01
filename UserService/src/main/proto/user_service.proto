@@ -13,4 +13,5 @@ message UserIdRequestGrpc{
 
 message UserIdResponseGrpc{
   string id = 1;
+  string address = 2;
 }

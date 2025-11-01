@@ -38,6 +38,9 @@ public class Users {
     @Column(nullable = false)
     private String roles;
 
+    @Column(nullable = true)
+    private String address;
+
     @CreationTimestamp
     @Column(name = "create_at",nullable = true,updatable = false)
     private LocalDateTime createAt;

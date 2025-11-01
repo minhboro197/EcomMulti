@@ -1,6 +1,15 @@
 package org.example.Dto;
 
+import org.example.OrderItem;
+import org.example.Orders;
 import org.springframework.stereotype.Component;
+import shopping_cart.BasketItemListResponseGrpc;
+import shopping_cart.BasketItemResponseGrpc;
+
+import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class Mapper {
@@ -37,4 +46,44 @@ public class Mapper {
         return orderItem;
     }
      */
+
+    public Orders toOrder(BasketItemListResponseGrpc grpcResponse) {
+        if (grpcResponse == null) {
+            return null;
+        }
+        Orders parentOrder = new Orders();
+        List<OrderItem> orderItems = grpcResponse.getItemsList().stream()
+                .map(grpcItem -> basketListReponseGrpcToOrderItem(grpcItem, parentOrder))
+                .collect(Collectors.toList());
+
+        parentOrder.setOrderItems(orderItems);
+        BigDecimal total = orderItems.stream()
+                .map(item -> item.getPricePerUnit().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        parentOrder.setGrandTotal(total);
+        return parentOrder;
+    }
+
+    public OrderItem basketListReponseGrpcToOrderItem(BasketItemResponseGrpc basketItemResponseGrpc, Orders parentOrder){
+        OrderItem item = new OrderItem();
+
+        // --- Map Product & Snapshot Data ---
+        item.setProductId(basketItemResponseGrpc.getProductId());
+        item.setImageUrl(basketItemResponseGrpc.getImageUrl());
+        item.setQuantity(basketItemResponseGrpc.getQuantity());
+
+        // Convert gRPC double to BigDecimal for precision
+        item.setPricePerUnit(BigDecimal.valueOf(basketItemResponseGrpc.getPrice()));
+
+        String productName = basketItemResponseGrpc.getName();
+        String variantName = basketItemResponseGrpc.getVariantName();
+        if (variantName != null && !variantName.trim().isEmpty()) {
+            productName = String.format("%s (%s)", productName, variantName);
+        }
+        item.setProductName(productName);
+
+        item.setOrders(parentOrder);
+
+        return item;
+    }
 }

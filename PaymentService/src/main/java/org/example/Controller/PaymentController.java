@@ -9,6 +9,8 @@ import org.example.Config.PaymentConfig;
 import org.example.Kafka.PaymentConsumer;
 import org.example.Kafka.PaymentProducer;
 import org.example.Service.PaymentService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.UnsupportedEncodingException;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -41,13 +44,14 @@ public class PaymentController {
         String amount = allParams.get("vnp_Amount");
         String responseCode = allParams.get("vnp_ResponseCode");
         String transactionNo = allParams.get("vnp_TransactionNo");
+        String referenceCode = allParams.get("vnp_TxnRef");
 
         // do your verification logic here
-        return "Payment processed: amount=" + amount + ", code=" + responseCode + ", trans=" + transactionNo;
+        return "Payment processed: amount=" + amount + ", code=" + responseCode + ", trans=" + transactionNo + ", vnp_TxnRef=" + responseCode;
     }
 
     @GetMapping("create_payment")
-    public String createPayment(HttpServletRequest req){
+    public ResponseEntity<Void> createPayment(HttpServletRequest req){
 
         String vnp_Version = "2.1.0";
         String vnp_Command = "pay";
@@ -133,12 +137,10 @@ public class PaymentController {
         String vnp_SecureHash = PaymentConfig.hmacSHA512(PaymentConfig.secretKey, hashData.toString());
         queryUrl += "&vnp_SecureHash=" + vnp_SecureHash;
         String paymentUrl = PaymentConfig.vnp_PayUrl + "?" + queryUrl;
-        //com.google.gson.JsonObject job = new JsonObject();
-        //job.addProperty("code", "00");
-        //job.addProperty("message", "success");
-        //job.addProperty("data", paymentUrl);
-        //Gson gson = new Gson();
-        //resp.getWriter().write(gson.toJson(job));
-        return paymentUrl;
+
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setLocation(URI.create(paymentUrl));
+        return new ResponseEntity<>(headers, HttpStatus.FOUND);
     }
 }
