@@ -40,6 +40,12 @@ public class Orders {
     @Column(name = "address")
     private String address;
 
+    @Column(name = "payment_reference", nullable = true)
+    private String paymentReference;
+
+    @Column(name = "transaction_no", nullable = true)
+    private String transactionNo;
+
     @OneToMany(mappedBy = "orders", cascade = CascadeType.ALL,orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<OrderItem> orderItems = new ArrayList<>();

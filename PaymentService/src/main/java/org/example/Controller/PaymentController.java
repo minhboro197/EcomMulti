@@ -6,16 +6,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.example.Config.PaymentConfig;
+import org.example.Dto.OrderPaymentCompleteRequest;
+import org.example.Dto.OrderPaymentRefRequest;
+import org.example.Grpc.OrderClientService;
 import org.example.Kafka.PaymentConsumer;
 import org.example.Kafka.PaymentProducer;
 import org.example.Service.PaymentService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
@@ -29,6 +29,19 @@ import java.util.*;
 @RequiredArgsConstructor
 public class PaymentController {
     private final PaymentService paymentService;
+    private final OrderClientService orderClientService;
+
+    @PostMapping("/testOrderPaymentRef")
+    public String setOrderPaymentRef(@RequestBody OrderPaymentRefRequest orderPaymentRef){
+        return orderClientService.setOrderPaymentRef(orderPaymentRef.getOrderId(), orderPaymentRef.getPaymentRef()).toString();
+    }
+
+    @PostMapping("/testOrderPaymentComplete")
+    public String setOrderPaymentComplete(@RequestBody OrderPaymentCompleteRequest orderPaymentComplete){
+        return orderClientService.setOrderTransactionNo(orderPaymentComplete.getPaymentRef(), orderPaymentComplete.getTransactionNo()).toString();
+    }
+
+
 
     @GetMapping("/testkafka")
     public void sendOrder(){

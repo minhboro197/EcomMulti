@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "order";
+
+
+service OrderService {
+  rpc SetOrderPaymentRef(SetPaymentRefRequestGrpc) returns (GetPaymentRefResponseGrpc) {}
+  rpc SetOrderPaymentComplete(SetPaymentCompleteGrpc) returns (GetPaymentCompleteResponseGrpc) {}
+}
+
+message SetPaymentRefRequestGrpc{
+  string order_id = 1;
+  string payment_ref = 2;
+}
+
+message GetPaymentRefResponseGrpc{
+  string result = 1;
+}
+
+message SetPaymentCompleteGrpc{
+  string payment_ref = 1;
+  string transaction_code = 2;
+}
+
+message GetPaymentCompleteResponseGrpc{
+  string result = 1;
+}

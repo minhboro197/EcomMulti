@@ -1,6 +1,9 @@
 package org.example.Service;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import order.GetPaymentCompleteResponseGrpc;
+import order.GetPaymentRefResponseGrpc;
 import org.example.Dto.Mapper;
 import org.example.Grpc.ShoppingCartClientService;
 import org.example.Grpc.UserClientService;
@@ -53,5 +56,26 @@ public class OrderService {
             return savedOrder;
         }
         return null;
+    }
+    public GetPaymentRefResponseGrpc setPaymentReference(Integer orderId, String paymentReference){
+        Orders order = orderRepository.findById(orderId).orElseThrow(()-> new EntityNotFoundException("No order found"));
+        order.setPaymentReference(paymentReference);
+        try{
+            orderRepository.save(order);
+            return GetPaymentRefResponseGrpc.newBuilder().setResult("succeed").build();
+        } catch (Exception e) {
+            return GetPaymentRefResponseGrpc.newBuilder().setResult("failed").build();
+        }
+    }
+
+    public GetPaymentCompleteResponseGrpc setPaymentComplete(String paymentReference, String transactionNo){
+        Orders order = orderRepository.findByPaymentReference(paymentReference).orElseThrow(()-> new EntityNotFoundException("No order found"));
+        order.setTransactionNo(transactionNo);
+        try{
+            orderRepository.save(order);
+            return GetPaymentCompleteResponseGrpc.newBuilder().setResult("succeed").build();
+        } catch (Exception e) {
+            return GetPaymentCompleteResponseGrpc.newBuilder().setResult("failed").build();
+        }
     }
 }
