@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import order.GetPaymentCompleteResponseGrpc;
+import order.GetPaymentRefResponseGrpc;
 import org.example.Config.PaymentConfig;
 import org.example.Dto.OrderPaymentCompleteRequest;
 import org.example.Dto.OrderPaymentRefRequest;
@@ -49,7 +51,7 @@ public class PaymentController {
     }
 
     @GetMapping("/payment_complete")
-    public String paymentComplete(@RequestParam Map<String, String> allParams) {
+    public ResponseEntity<String> paymentComplete(@RequestParam Map<String, String> allParams) {
         // allParams contains every query param
         System.out.println("VNPay return params: " + allParams);
 
@@ -58,13 +60,22 @@ public class PaymentController {
         String responseCode = allParams.get("vnp_ResponseCode");
         String transactionNo = allParams.get("vnp_TransactionNo");
         String referenceCode = allParams.get("vnp_TxnRef");
-
-        // do your verification logic here
-        return "Payment processed: amount=" + amount + ", code=" + responseCode + ", trans=" + transactionNo + ", vnp_TxnRef=" + responseCode;
+        GetPaymentCompleteResponseGrpc getPaymentCompleteResponseGrpc = orderClientService.setOrderTransactionNo(referenceCode,transactionNo);
+        if(getPaymentCompleteResponseGrpc.getResult().equals("succeed")){
+            return new ResponseEntity<>(
+                    "Payment processed: amount=" + amount + ", code=" + responseCode + ", trans=" + transactionNo + ", vnp_TxnRef=" + responseCode,
+                    HttpStatus.ACCEPTED
+            );
+        }else{
+            return new ResponseEntity<>(
+                    "Payment paid but error occurred",
+                    HttpStatus.INTERNAL_SERVER_ERROR
+            );
+        }
     }
 
-    @GetMapping("create_payment")
-    public ResponseEntity<Void> createPayment(HttpServletRequest req){
+    @PostMapping("create_payment")
+    public ResponseEntity<String> createPayment(HttpServletRequest req, @RequestBody OrderPaymentRefRequest orderPaymentRef){
 
         String vnp_Version = "2.1.0";
         String vnp_Command = "pay";
@@ -150,10 +161,16 @@ public class PaymentController {
         String vnp_SecureHash = PaymentConfig.hmacSHA512(PaymentConfig.secretKey, hashData.toString());
         queryUrl += "&vnp_SecureHash=" + vnp_SecureHash;
         String paymentUrl = PaymentConfig.vnp_PayUrl + "?" + queryUrl;
-
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setLocation(URI.create(paymentUrl));
-        return new ResponseEntity<>(headers, HttpStatus.FOUND);
+        GetPaymentRefResponseGrpc getPaymentRefResponseGrpc = orderClientService.setOrderPaymentRef(orderPaymentRef.getOrderId(), vnp_TxnRef);
+        if(getPaymentRefResponseGrpc.getResult().equals("succeed")){
+            //HttpHeaders headers = new HttpHeaders();
+            //headers.setLocation(URI.create(paymentUrl));
+            return new ResponseEntity<>(paymentUrl, HttpStatus.FOUND);
+        }else{
+            return new ResponseEntity<>(
+                    "Error: Could not save payment reference to the order. Please try again later.",
+                    HttpStatus.INTERNAL_SERVER_ERROR
+            );
+        }
     }
 }

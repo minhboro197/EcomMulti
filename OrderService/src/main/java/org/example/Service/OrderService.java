@@ -71,6 +71,7 @@ public class OrderService {
     public GetPaymentCompleteResponseGrpc setPaymentComplete(String paymentReference, String transactionNo){
         Orders order = orderRepository.findByPaymentReference(paymentReference).orElseThrow(()-> new EntityNotFoundException("No order found"));
         order.setTransactionNo(transactionNo);
+        order.setOrderStatus(Orders.OrderStatus.CONFIRMED);
         try{
             orderRepository.save(order);
             return GetPaymentCompleteResponseGrpc.newBuilder().setResult("succeed").build();

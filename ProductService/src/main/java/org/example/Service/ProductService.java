@@ -35,8 +35,10 @@ public class ProductService {
     }
 
     public List<Products> findAll(){
-        List<Products> products = productRepository.findAll();
-        return products;
+        return productRepository.findAll();
+    }
+    public Products findById(Integer productId){
+        return productRepository.findById(productId).orElseThrow(()-> new EntityNotFoundException("No product found"));
     }
 
     public Page<Products> searchProducts(String name, String category, String brand, BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable){

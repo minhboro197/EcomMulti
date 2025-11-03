@@ -30,6 +30,12 @@ public class ProductController {
         return ResponseEntity.ok(product);
     }
 
+    @GetMapping("/details")
+    @Cacheable()
+    public ResponseEntity<ProductResponseDTO> getAProduct(@RequestParam Integer productId){
+        return ResponseEntity.ok(productMapper.toProductResponseDTO(productService.findById(productId)));
+    }
+
     @GetMapping
     public ResponseEntity<List<ProductListResponseDTO>> getAllProduct(){
         List<Products> products = productService.findAll();
