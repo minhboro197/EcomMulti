@@ -14,8 +14,12 @@
     <file url="file://$PROJECT_DIR$/PaymentService/target/generated-sources/protobuf/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ProductService/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ProductService/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/ProductService/target/generated-sources/protobuf/grpc-java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/ProductService/target/generated-sources/protobuf/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Proto/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Proto/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Review/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Review/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ShoppingCartService/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ShoppingCartService/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ShoppingCartService/target/generated-sources/protobuf/grpc-java" charset="UTF-8" />

@@ -1,10 +1,7 @@
 package org.example.Controller;
 
 import lombok.AllArgsConstructor;
-import org.example.DTO.ProductListResponseDTO;
-import org.example.DTO.ProductMapper;
-import org.example.DTO.ProductRequestDTO;
-import org.example.DTO.ProductResponseDTO;
+import org.example.DTO.*;
 import org.example.Products;
 import org.example.Service.ProductService;
 import org.springframework.data.domain.Page;
@@ -31,9 +28,8 @@ public class ProductController {
     }
 
     @GetMapping("/details")
-    @Cacheable()
     public ResponseEntity<ProductResponseDTO> getAProduct(@RequestParam Integer productId){
-        return ResponseEntity.ok(productMapper.toProductResponseDTO(productService.findById(productId)));
+        return ResponseEntity.ok(productService.findById(productId));
     }
 
     @GetMapping
@@ -47,7 +43,7 @@ public class ProductController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<ProductListResponseDTO>> searchProduct(
+    public ResponseEntity<PageResponse<ProductListResponseDTO>> searchProduct(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String brand,
@@ -55,9 +51,8 @@ public class ProductController {
             @RequestParam(required = false) BigDecimal maxPrice,
             Pageable pageable
     ){
-        Page<Products> productsPage = productService.searchProducts(name, category, brand, minPrice, maxPrice, pageable);
 
-        Page<ProductListResponseDTO> dtoPage = productsPage.map(ProductMapper::toProductListResponseDTO);
+        PageResponse<ProductListResponseDTO> dtoPage = productService.searchProducts(name, category, brand, minPrice, maxPrice, pageable);
 
         return ResponseEntity.ok(dtoPage);
     }

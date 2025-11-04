@@ -141,7 +141,7 @@ public class ProductMapper {
         ProductVariantResponseDTO productVariantResponseDTO = new ProductVariantResponseDTO();
         productVariantResponseDTO.setId(variant.getId());
         productVariantResponseDTO.setName(variant.getName());
-        productVariantResponseDTO.setName(variant.getDescription());
+        productVariantResponseDTO.setDescription(variant.getDescription());
         productVariantResponseDTO.setPrice(variant.getPrice());
         productVariantResponseDTO.setStockQuantity(variant.getStockQuantity());
 
