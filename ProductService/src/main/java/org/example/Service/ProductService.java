@@ -1,6 +1,7 @@
 package org.example.Service;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.OptimisticLockException;
 import lombok.RequiredArgsConstructor;
 import org.example.DTO.*;
 import org.example.ProductImage;
@@ -16,9 +17,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import product.ListReduceStockRequestGrpc;
+import product.ReduceStockRequestGrpc;
+import product.ReduceStockResponseGrpc;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -57,6 +63,48 @@ public class ProductService {
     public void deleteProduct(Integer productId) {
         Products product = productRepository.findById(productId).orElseThrow(()-> new EntityNotFoundException("No product found"));
         productRepository.delete(product);
+    }
+
+    @Transactional
+    public void reduceStock(ListReduceStockRequestGrpc listReduceStockRequestGrpc){
+        List<Integer> ids =  listReduceStockRequestGrpc.getItemsList()
+                .stream()
+                .map(item -> Integer.valueOf(item.getProductVariantId()))
+                .toList();
+        System.out.println(ids.toString());
+        List<ReduceStockRequestGrpc> reduceStockRequestGrpcs = listReduceStockRequestGrpc.getItemsList();
+
+        List<ProductVariant> productVariants = productVariantRepository.findAllByIdIn(ids);
+
+        Map<Integer, ReduceStockRequestGrpc> reduceStockMap = reduceStockRequestGrpcs.stream()
+                .collect(Collectors.toMap(item -> Integer.valueOf(item.getProductVariantId()), item -> item));
+
+        for(int i = 0; i < productVariants.size(); i++){
+            ReduceStockRequestGrpc reduceStockRequestGrpc = reduceStockMap.get(productVariants.get(i).getId());
+            if(reduceStockRequestGrpc != null){
+                if(productVariants.get(i).getStockQuantity() < reduceStockRequestGrpc.getAmount()){
+                    throw new IllegalArgumentException("Not enough stock");
+                }
+                productVariants.get(i).setStockQuantity(productVariants.get(i).getStockQuantity() - reduceStockRequestGrpc.getAmount());
+                productVariants.get(i).setReservedStock(productVariants.get(i).getReservedStock() + reduceStockRequestGrpc.getAmount());
+            }
+        }
+        productVariantRepository.saveAll(productVariants);
+    }
+
+    @Transactional
+    public void safeReduceStock(ListReduceStockRequestGrpc listReduceStockRequestGrpc){
+        int retries = 3;
+        while (retries-- > 0) {
+            System.out.println(retries);
+            try {
+                reduceStock(listReduceStockRequestGrpc);
+                return;
+            } catch (OptimisticLockException e) {
+                if (retries == 0) throw e;
+                System.out.println("Retrying due to concurrent update...");
+            }
+        }
     }
 
     @Transactional

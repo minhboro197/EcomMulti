@@ -43,7 +43,7 @@ public class Products {
     @Column(name = "brand")
     private String productBrand;
 
-    @OneToMany(mappedBy = "productVariant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     @JsonManagedReference // Avoid loop
     private List<ProductVariant> productVariants = new ArrayList<>();
 
@@ -60,7 +60,7 @@ public class Products {
         this.productVariants.add(variant);
 
         // Set this product as the parent on the variant
-        variant.setProductVariant(this);
+        variant.setProduct(this);
     }
 
 }

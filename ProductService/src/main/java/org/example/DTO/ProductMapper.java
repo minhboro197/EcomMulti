@@ -61,7 +61,7 @@ public class ProductMapper {
             List<ProductVariant> variants = productRequestDTO.getVariants().stream()
                     .map(this::toVariantEntity)
                     .collect(Collectors.toList());
-            variants.forEach(v -> v.setProductVariant(product)); // set the parent
+            variants.forEach(v -> v.setProduct(product)); // set the parent
             product.setProductVariants(variants);
         }
         return product;
@@ -83,7 +83,7 @@ public class ProductMapper {
             List<ProductVariant> variants = productRequestDTO.getVariants().stream()
                     .map(this::toVariantEntity)
                     .collect(Collectors.toList());
-            variants.forEach(v -> v.setProductVariant(product)); // set the parent
+            variants.forEach(v -> v.setProduct(product)); // set the parent
             product.setProductVariants(variants);
         }
         return product;

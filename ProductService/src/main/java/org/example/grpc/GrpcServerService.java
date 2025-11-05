@@ -10,11 +10,9 @@ import org.example.ProductImage;
 import org.example.ProductVariant;
 import org.example.Repository.ProductVariantRepository;
 
+import org.example.Service.ProductService;
 import org.springframework.transaction.annotation.Transactional;
-import product.GetProductRequest;
-import product.ProductImageGrpc;
-import product.ProductResponseGrpc;
-import product.ProductServiceGrpc;
+import product.*;
 
 import java.util.stream.Collectors;
 
@@ -23,6 +21,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class GrpcServerService extends ProductServiceGrpc.ProductServiceImplBase {
     private final ProductVariantRepository variantRepository;
+    private final ProductService productService;
     @Override
     @Transactional(readOnly = true)
     public void getProduct(GetProductRequest request, StreamObserver<ProductResponseGrpc> responseStreamObserver){
@@ -33,7 +32,6 @@ public class GrpcServerService extends ProductServiceGrpc.ProductServiceImplBase
         var imageMessages = productVariant.getProductImageList().stream()
                 .map(GrpcServerService::toProductImage)
                 .collect(Collectors.toList());
-
 
 
         ProductResponseGrpc productResponse = ProductResponseGrpc.newBuilder().setId(String.valueOf(productVariant.getId()))
@@ -59,5 +57,24 @@ public class GrpcServerService extends ProductServiceGrpc.ProductServiceImplBase
                 .setImageUrl(imageEntity.getImageUrl())
                 .build();
     }
+
+    @Override
+    public void reduceStock(ListReduceStockRequestGrpc listReduceStockRequestGrpc,  StreamObserver<ReduceStockResponseGrpc> responseStreamObserver){
+        try{
+            productService.safeReduceStock(listReduceStockRequestGrpc);
+        } catch (Exception e) {
+            ReduceStockResponseGrpc responseGrpc = ReduceStockResponseGrpc.newBuilder().setResult("failed").build();
+            responseStreamObserver.onNext(responseGrpc);
+            responseStreamObserver.onCompleted();
+            responseStreamObserver.onError(Status.INTERNAL
+                    .withDescription("Product out of stock")
+                    .asRuntimeException());
+        }
+        ReduceStockResponseGrpc responseGrpc = ReduceStockResponseGrpc.newBuilder().setResult("succeed").build();
+        responseStreamObserver.onNext(responseGrpc);
+        responseStreamObserver.onCompleted();
+    }
+
+
 
 }

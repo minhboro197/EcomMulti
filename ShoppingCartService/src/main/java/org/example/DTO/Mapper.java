@@ -22,7 +22,7 @@ public class Mapper {
         basketItem.setName(grpcResponse.getName());
         basketItem.setQuantity(quantity);
         basketItem.setPrice(BigDecimal.valueOf(grpcResponse.getPrice()));
-        basketItem.setImageUrl(String.valueOf(grpcResponse.getVariantImagesList().get(0)));
+        basketItem.setImageUrl(grpcResponse.getVariantImagesList().get(0).getImageUrl());
         return basketItem;
     }
 

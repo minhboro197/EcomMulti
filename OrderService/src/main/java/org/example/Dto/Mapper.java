@@ -3,10 +3,14 @@ package org.example.Dto;
 import org.example.OrderItem;
 import org.example.Orders;
 import org.springframework.stereotype.Component;
+import product.ListReduceStockRequestGrpc;
+import product.ReduceStockRequestGrpc;
+import product.ReduceStockResponseGrpc;
 import shopping_cart.BasketItemListResponseGrpc;
 import shopping_cart.BasketItemResponseGrpc;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -85,5 +89,20 @@ public class Mapper {
         item.setOrders(parentOrder);
 
         return item;
+    }
+    public ListReduceStockRequestGrpc toListReduceStockRequestGrpc(Orders orders){
+        List<ReduceStockRequestGrpc> reduceStockRequestGrpcs = new ArrayList<>();
+
+        List<OrderItem> orderItems = orders.getOrderItems().stream().toList();
+        for(OrderItem orderItem: orderItems){
+            ReduceStockRequestGrpc reduceStockRequestGrpc = ReduceStockRequestGrpc.newBuilder()
+                    .setProductVariantId(String.valueOf(orderItem.getProductId()))
+                    .setAmount(orderItem.getQuantity())
+                    .build();
+            reduceStockRequestGrpcs.add(reduceStockRequestGrpc);
+        }
+        return ListReduceStockRequestGrpc.newBuilder()
+                .addAllItems(reduceStockRequestGrpcs)
+                .build();
     }
 }

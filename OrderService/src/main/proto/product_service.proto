@@ -7,6 +7,20 @@ option java_package = "product";
 service ProductService {
   // Obtains a product by its ID.
   rpc GetProduct(GetProductRequest) returns (ProductResponseGrpc) {}
+  rpc ReduceStock(ListReduceStockRequestGrpc) returns (ReduceStockResponseGrpc) {}
+}
+
+message ReduceStockRequestGrpc{
+  string product_variant_id = 1;
+  int32 amount = 2;
+}
+
+message ListReduceStockRequestGrpc{
+  repeated ReduceStockRequestGrpc items = 1;
+}
+
+message ReduceStockResponseGrpc{
+  string result = 1;
 }
 
 // Request message for GetProduct.
