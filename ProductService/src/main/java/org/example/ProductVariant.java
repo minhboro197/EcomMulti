@@ -59,6 +59,24 @@ public class ProductVariant {
     @Column(name = "updated_at,")
     private LocalDateTime updatedAt;
 
+    @Column(name = "flash_sale_active", nullable = false)
+    private Boolean flashSaleActive = false;
+
+    @Column(name = "flash_price", precision = 10,scale = 2)
+    private BigDecimal flashPrice;
+
+    @Column(name = "flash_sale_quantity")
+    private Integer flashSaleQuantity;
+
+    @Column(name = "sold_count", nullable = false)
+    private int soldCount = 0;
+
+    @Column(name = "start_time", nullable = false)
+    private LocalDateTime startTime;
+
+    @Column(name = "end_time", nullable = false)
+    private LocalDateTime endTime;
+
     public void addProductImage(ProductImage image) {
         // Add the child variant to this product's list
         this.productImageList.add(image);
