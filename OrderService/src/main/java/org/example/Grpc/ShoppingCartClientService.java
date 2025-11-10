@@ -21,7 +21,7 @@ public class ShoppingCartClientService {
         return shoppingCartServiceBlockingStub.getBasketItem(request);
     }
 
-    public DeleteResult deleteResult(String email, List<Integer> productIds){
+    public DeleteResult deleteShoppingCartItem(String email, List<Integer> productIds){
         BasketItemListRequestGrpc.Builder basketItemListRequestGrpc = BasketItemListRequestGrpc.newBuilder().setEmail(email);
         for(Integer productId: productIds){
             BasketItemRequestGrpc basketItemRequestGrpc = BasketItemRequestGrpc.newBuilder().setProductId(productId).build();

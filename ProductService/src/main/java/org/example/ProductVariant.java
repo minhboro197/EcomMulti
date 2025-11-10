@@ -47,6 +47,11 @@ public class ProductVariant {
     @JsonBackReference // Add this
     private Products product;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name= "flash_sale_id")
+    @JsonBackReference
+    private FlashSale flashSale;
+
     @OneToMany(mappedBy = "productVariant", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     @JsonManagedReference // Add this
     private List<ProductImage> productImageList = new ArrayList<>();
@@ -62,8 +67,8 @@ public class ProductVariant {
     @Column(name = "flash_sale_active", nullable = false)
     private Boolean flashSaleActive = false;
 
-    @Column(name = "flash_price", precision = 10,scale = 2)
-    private BigDecimal flashPrice;
+    @Column(name = "flash_price",nullable = false, precision = 10,scale = 2)
+    private BigDecimal flashPrice = BigDecimal.valueOf(0.0);
 
     @Column(name = "flash_sale_quantity")
     private Integer flashSaleQuantity;
@@ -71,10 +76,10 @@ public class ProductVariant {
     @Column(name = "sold_count", nullable = false)
     private int soldCount = 0;
 
-    @Column(name = "start_time", nullable = false)
+    @Column(name = "start_time", nullable = true)
     private LocalDateTime startTime;
 
-    @Column(name = "end_time", nullable = false)
+    @Column(name = "end_time", nullable = true)
     private LocalDateTime endTime;
 
     public void addProductImage(ProductImage image) {

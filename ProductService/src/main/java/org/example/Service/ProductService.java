@@ -24,11 +24,13 @@ import product.ReduceStockResponseGrpc;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ProductService {
+    private final FlashSaleService flashSaleService;
     private final ProductRepository productRepository;
     private final ProductVariantRepository productVariantRepository;
     private final ProductImageRepository productImageRepository;
@@ -71,7 +73,7 @@ public class ProductService {
                 .stream()
                 .map(item -> Integer.valueOf(item.getProductVariantId()))
                 .toList();
-        System.out.println(ids.toString());
+
         List<ReduceStockRequestGrpc> reduceStockRequestGrpcs = listReduceStockRequestGrpc.getItemsList();
 
         List<ProductVariant> productVariants = productVariantRepository.findAllByIdIn(ids);
@@ -94,11 +96,43 @@ public class ProductService {
 
     @Transactional
     public void safeReduceStock(ListReduceStockRequestGrpc listReduceStockRequestGrpc){
+        List<Integer> ids =  listReduceStockRequestGrpc.getItemsList()
+                .stream()
+                .map(item -> Integer.valueOf(item.getProductVariantId()))
+                .sorted()
+                .toList();
+
+        List<ProductVariant> flashSaleProductVariant = productVariantRepository.findAllActiveFlashSaleByIdForUpdate(ids);
+        ListReduceStockRequestGrpc filteredReduceStockRequestGrpc = listReduceStockRequestGrpc;
+
+        if (!flashSaleProductVariant.isEmpty()){
+            // Get flashSale products from grpc list
+            Set<Integer> flashSaleIds = flashSaleProductVariant.stream()
+                    .map(ProductVariant::getId)
+                    .collect(Collectors.toSet());
+            List<ReduceStockRequestGrpc> flashSaleItems = listReduceStockRequestGrpc.getItemsList()
+                    .stream()
+                    .filter(item -> flashSaleIds.contains(Integer.valueOf(item.getProductVariantId())))
+                    .toList();
+            ListReduceStockRequestGrpc listFlashSlashGrpc = ListReduceStockRequestGrpc.newBuilder().addAllItems(flashSaleItems).build();
+            flashSaleService.reduceFlashSaleStock(listFlashSlashGrpc,flashSaleProductVariant);
+
+            // Get normal products from grpc list
+            List<ReduceStockRequestGrpc> normalItems = listReduceStockRequestGrpc.getItemsList()
+                    .stream()
+                    .filter(item -> !flashSaleIds.contains(Integer.valueOf(item.getProductVariantId())))
+                    .toList();
+
+            filteredReduceStockRequestGrpc = ListReduceStockRequestGrpc.newBuilder()
+                    .addAllItems(normalItems)
+                    .build();
+        }
+
         int retries = 3;
         while (retries-- > 0) {
             System.out.println(retries);
             try {
-                reduceStock(listReduceStockRequestGrpc);
+                reduceStock(filteredReduceStockRequestGrpc);
                 return;
             } catch (OptimisticLockException e) {
                 if (retries == 0) throw e;

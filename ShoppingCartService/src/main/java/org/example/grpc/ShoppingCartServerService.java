@@ -31,13 +31,17 @@ public class ShoppingCartServerService extends ShoppingCartServiceGrpc.ShoppingC
     }
     @Override
     public void deleteBasketItem(BasketItemListRequestGrpc basketItemListRequestGrpc, StreamObserver<DeleteResult> responseGrpcStreamObserver){
-        //shoppingCartService.
-
-        DeleteResult deleteResult = DeleteResult.newBuilder()
-        .setResult("Deleted items successfully.")
-        .build();
-
-        responseGrpcStreamObserver.onNext(deleteResult);
-        responseGrpcStreamObserver.onCompleted();
+        try{
+            shoppingCartService.deleteSpecificBasketItem(basketItemListRequestGrpc.getEmail(), basketItemListRequestGrpc.getItemsList());
+            DeleteResult deleteResult = DeleteResult.newBuilder()
+                    .setResult("succeed")
+                    .build();
+            responseGrpcStreamObserver.onNext(deleteResult);
+            responseGrpcStreamObserver.onCompleted();
+        }catch (Exception e){
+            responseGrpcStreamObserver.onError(Status.NOT_FOUND
+                    .withDescription("No such basket item found")
+                    .asRuntimeException());
+        }
     }
 }

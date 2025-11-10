@@ -16,6 +16,7 @@ import org.example.Repository.OrderRepository;
 import org.springframework.stereotype.Service;
 import product.ListReduceStockRequestGrpc;
 import shopping_cart.BasketItemListResponseGrpc;
+import shopping_cart.DeleteResult;
 
 import java.util.List;
 
@@ -44,24 +45,28 @@ public class OrderService {
         UserInfo userInfo = userClientService.getUserId(email);
         BasketItemListResponseGrpc basketItems = shoppingCartClientService.getShoppingCartItem(email, productIds);
         if(basketItems.getItemsList() != null){
-            Orders userOrder = mapper.toOrder(basketItems);
-            userOrder.setUserId(userInfo.getUserId());
-            userOrder.setAddress(userInfo.getAddress());
-            userOrder.setOrderStatus(Orders.OrderStatus.PROCESSING);
-            Orders savedOrder;
-            ListReduceStockRequestGrpc listReduceStockRequestGrpc = mapper.toListReduceStockRequestGrpc(userOrder);
-            System.out.println(listReduceStockRequestGrpc.getItemsList().get(0).toString());
-            if(productClientService.reduceStock(listReduceStockRequestGrpc).getResult().equals("succeed")){
-                try{
-                    savedOrder = orderRepository.save(userOrder);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
+            DeleteResult deleteResult = shoppingCartClientService.deleteShoppingCartItem(email,productIds);
+            if(deleteResult.getResult().equals("succeed")){
+                Orders userOrder = mapper.toOrder(basketItems);
+                userOrder.setUserId(userInfo.getUserId());
+                userOrder.setAddress(userInfo.getAddress());
+                userOrder.setOrderStatus(Orders.OrderStatus.PROCESSING);
+                Orders savedOrder;
+                ListReduceStockRequestGrpc listReduceStockRequestGrpc = mapper.toListReduceStockRequestGrpc(userOrder);
+                System.out.println(listReduceStockRequestGrpc.getItemsList().get(0).toString());
+                if(productClientService.reduceStock(listReduceStockRequestGrpc).getResult().equals("succeed")){
+                    try{
+                        savedOrder = orderRepository.save(userOrder);
+
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                    orderProducer.sendOrderCreated(savedOrder.getId());
+                    return savedOrder;
+                }else{
+                    System.out.println("failed");
+                    throw new IllegalArgumentException("Out of stock");
                 }
-                orderProducer.sendOrderCreated(savedOrder.getId());
-                return savedOrder;
-            }else{
-                System.out.println("failed");
-                throw new IllegalArgumentException("Out of stock");
             }
         }
         return null;

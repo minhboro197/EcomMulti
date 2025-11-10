@@ -21,7 +21,11 @@ public class Mapper {
         basketItem.setProductId(Integer.valueOf(grpcResponse.getId()));
         basketItem.setName(grpcResponse.getName());
         basketItem.setQuantity(quantity);
-        basketItem.setPrice(BigDecimal.valueOf(grpcResponse.getPrice()));
+        if(grpcResponse.getFlashSaleActive()){
+            basketItem.setPrice(BigDecimal.valueOf(grpcResponse.getFlashSalePrice()));
+        }else{
+            basketItem.setPrice(BigDecimal.valueOf(grpcResponse.getPrice()));
+        }
         basketItem.setImageUrl(grpcResponse.getVariantImagesList().get(0).getImageUrl());
         return basketItem;
     }

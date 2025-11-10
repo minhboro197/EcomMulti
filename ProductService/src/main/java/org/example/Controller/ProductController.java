@@ -2,7 +2,9 @@ package org.example.Controller;
 
 import lombok.AllArgsConstructor;
 import org.example.DTO.*;
+import org.example.FlashSale;
 import org.example.Products;
+import org.example.Service.FlashSaleService;
 import org.example.Service.ProductService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +21,7 @@ import java.util.stream.Collectors;
 public class ProductController {
 
     private ProductService productService;
+    private FlashSaleService flashSaleService;
     private ProductMapper productMapper;
 
     @PostMapping
@@ -62,4 +65,15 @@ public class ProductController {
         Products products = productService.updateProduct(id,updateData);
         return ResponseEntity.ok(productMapper.toProductResponseDTO(products));
     }
+    @GetMapping("/flash")
+    public ResponseEntity<FlashSale> createFlashSale(){
+        FlashSale flashSale = flashSaleService.getLatestFlashSaleCampaign();
+        return ResponseEntity.ok(flashSale);
+    }
+    @PostMapping("/flash")
+    public ResponseEntity<FlashSale> createFlashSale(@RequestBody List<FlashSaleProductRequestDto> flashSaleProductRequestDtoList){
+        FlashSale flashSale = flashSaleService.createFlashSaleCampaign(flashSaleProductRequestDtoList);
+        return ResponseEntity.ok(flashSale);
+    }
+
 }

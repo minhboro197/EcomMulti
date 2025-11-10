@@ -10,6 +10,6 @@ import java.util.Optional;
 
 @Repository
 public interface FlashSaleRepository extends JpaRepository<FlashSale, Integer> {
-    Optional<FlashSale> findTopByOrderByCreatedAtDesc();
+    Optional<FlashSale> findTopByOrderByCreateAtDesc();
 }
 

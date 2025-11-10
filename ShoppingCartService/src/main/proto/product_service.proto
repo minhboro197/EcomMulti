@@ -28,5 +28,7 @@ message ProductResponseGrpc {
   string description = 3;
   double price = 4;
   int32 stock_quantity = 5;
+  bool flash_sale_active = 8;
+  double flash_sale_price = 9;
   repeated ProductImageGrpc variant_images = 6;
 }

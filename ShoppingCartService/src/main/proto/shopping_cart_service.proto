@@ -24,6 +24,8 @@ message BasketItemResponseGrpc{
   string image_url = 5;
   int32 quantity = 6;
   double price = 7;
+  bool flash_sale_active = 8;
+  double flash_sale_price = 9;
 }
 
 message BasketItemListResponseGrpc{

@@ -2,10 +2,12 @@ package org.example.Service;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.example.DTO.FlashSaleProductRequestDto;
 import org.example.FlashSale;
 import org.example.ProductVariant;
 import org.example.Repository.FlashSaleRepository;
 import org.example.Repository.ProductVariantRepository;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import product.ListReduceStockRequestGrpc;
@@ -24,12 +26,12 @@ public class FlashSaleService {
     private final FlashSaleRepository flashSaleRepository;
 
     public FlashSale getLatestFlashSaleCampaign(){
-        return flashSaleRepository.findTopByOrderByCreatedAtDesc().orElseThrow(()-> new EntityNotFoundException("No Flash Sale"));
+        return flashSaleRepository.findTopByOrderByCreateAtDesc().orElseThrow(()-> new EntityNotFoundException("No Flash Sale"));
     }
 
-    public void createFlashSaleCampaign(Map<Integer, Integer> flashSaleProductQuantities){
+    public FlashSale createFlashSaleCampaign(List<FlashSaleProductRequestDto> flashSaleProductRequestDtoList){
         FlashSale flashSale = new FlashSale();
-        List<Integer> ids = flashSaleProductQuantities.keySet().stream().toList();
+        List<Integer> ids = flashSaleProductRequestDtoList.stream().map(FlashSaleProductRequestDto::getId).toList();
         List<ProductVariant> flashSaleProducts = productVariantRepository.findAllByIdIn(ids);
         for(ProductVariant fsp: flashSaleProducts){
             fsp.setFlashSaleActive(true);
@@ -38,35 +40,57 @@ public class FlashSaleService {
             fsp.setEndTime(start.plusHours(1));
             fsp.setFlashPrice(fsp.getPrice().multiply(BigDecimal.valueOf(0.8))); // 80 percent off
             fsp.setFlashSaleQuantity((int) (fsp.getStockQuantity() * 0.1));
+            fsp.setFlashSale(flashSale);
         }
         flashSale.setFlashSaleProducts(flashSaleProducts);
-        flashSaleRepository.save(flashSale);
+        FlashSale savedFlashSale = flashSaleRepository.save(flashSale);
+        productVariantRepository.saveAll(flashSaleProducts);
+        return savedFlashSale;
     }
 
     @Transactional
-    public void reduceFlashSaleStock(ListReduceStockRequestGrpc listReduceStockRequestGrpc) {
-        List<Integer> sortedIds =  listReduceStockRequestGrpc.getItemsList()
-                .stream()
-                .map(item -> Integer.valueOf(item.getProductVariantId()))
-                .sorted()
-                .toList();
-        List<ProductVariant> flashSaleProducts = productVariantRepository.findAllByIdForUpdate(sortedIds);
+    public void reduceFlashSaleStock(ListReduceStockRequestGrpc listFlashSaleGrpc,List<ProductVariant> flashSaleProductVariant) {
+        List<ReduceStockRequestGrpc> flashSaleReduceQuantities = listFlashSaleGrpc.getItemsList();
+        Map<Integer, Integer> flashSaleQuantitiesMap = flashSaleReduceQuantities.stream()
+                .collect(Collectors.toMap(
+                        item -> Integer.valueOf(item.getProductVariantId()),
+                        ReduceStockRequestGrpc::getAmount
+                ));
 
-        List<ReduceStockRequestGrpc> reduceStockRequestGrpcs = listReduceStockRequestGrpc.getItemsList();
-
-        Map<Integer, ReduceStockRequestGrpc> reduceStockMap = reduceStockRequestGrpcs.stream()
-                .collect(Collectors.toMap(item -> Integer.valueOf(item.getProductVariantId()), item -> item));
-
-        for(ProductVariant fsp: flashSaleProducts){
-            int reduceStock = reduceStockMap.get(fsp.getId()).getAmount();
+        for(ProductVariant fsp: flashSaleProductVariant){
+            int reduceStock = flashSaleQuantitiesMap.get(fsp.getId());
             if(fsp.getStockQuantity() < reduceStock){
                 throw new RuntimeException("Not enough stock for a flash sale product");
             }
             fsp.setStockQuantity(fsp.getStockQuantity() - reduceStock);
             fsp.setReservedStock(fsp.getReservedStock() + reduceStock);
         }
-        productVariantRepository.saveAll(flashSaleProducts);
+        productVariantRepository.saveAll(flashSaleProductVariant);
     }
 
+//    @Transactional
+//    public void reduceFlashSaleStockBot(Map<Integer, Integer> flashSaleProductReduceQuantities) {
+//        List<Integer> sortedIds = flashSaleProductReduceQuantities.keySet().stream().sorted().toList();
+//        List<ProductVariant> flashSaleProducts = productVariantRepository.findAllActiveFlashSaleByIdForUpdate(sortedIds);
+//
+//        for(ProductVariant fsp: flashSaleProducts){
+//            int reduceStock = flashSaleProductReduceQuantities.get(fsp.getId());
+//            if(fsp.getStockQuantity() < reduceStock){
+//                throw new RuntimeException("Not enough stock for a flash sale product");
+//            }
+//            fsp.setStockQuantity(fsp.getStockQuantity() - reduceStock);
+//            fsp.setReservedStock(fsp.getReservedStock() + reduceStock);
+//        }
+//        productVariantRepository.saveAll(flashSaleProducts);
+//    }
 
+    // Run every minute
+    @Scheduled(fixedRate = 60000)
+    @Transactional
+    public void deactivateExpiredFlashSales() {
+        int updated = productVariantRepository.deactivateExpiredFlashSales();
+        if (updated > 0) {
+            System.out.println("Deactivated " + updated + " expired flash sales.");
+        }
+    }
 }

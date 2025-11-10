@@ -6,6 +6,7 @@ import org.example.ProductVariant;
 import org.example.Products;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -22,6 +23,20 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
 
     // Order by to prevent deadlock
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT fsp FROM ProductVariant fsp WHERE fsp.id IN :ids ORDER BY fsp.id ASC")
-    List<ProductVariant> findAllByIdForUpdate(List<Integer> ids);
+    @Query("""
+    SELECT pv FROM ProductVariant pv
+    WHERE pv.id IN :ids
+      AND pv.flashSaleActive = TRUE
+      AND pv.startTime <= CURRENT_TIMESTAMP
+      AND pv.endTime >= CURRENT_TIMESTAMP
+    ORDER BY pv.id ASC
+    """)
+    List<ProductVariant> findAllActiveFlashSaleByIdForUpdate(List<Integer> ids);
+
+    @Modifying
+    @Query("UPDATE ProductVariant f " +
+            "SET f.flashSaleActive = FALSE " +
+            "WHERE f.flashSaleActive = TRUE " +
+            "AND f.endTime < CURRENT_TIMESTAMP")
+    int deactivateExpiredFlashSales();
 }

@@ -39,6 +39,8 @@ public class GrpcServerService extends ProductServiceGrpc.ProductServiceImplBase
                 .setDescription(productVariant.getDescription())
                 .setPrice(Double.parseDouble(String.valueOf(productVariant.getPrice())))
                 .setStockQuantity(productVariant.getStockQuantity())
+                .setFlashSaleActive(productVariant.getFlashSaleActive())
+                .setFlashSalePrice(Double.parseDouble(String.valueOf(productVariant.getFlashPrice())))
                 .addAllVariantImages(imageMessages).build();
         if(productVariant != null){
             responseStreamObserver.onNext(productResponse);
