@@ -6,6 +6,7 @@ option java_package = "user";
 service UserService{
   // get User id
   rpc GetUser(UserIdRequestGrpc) returns (UserIdResponseGrpc){}
+  rpc GetUserOrCreateNew(UserIdRequestGrpc) returns (CheckUserGrpc){}
 }
 message UserIdRequestGrpc{
   string email = 1;
@@ -14,4 +15,8 @@ message UserIdRequestGrpc{
 message UserIdResponseGrpc{
   string id = 1;
   string address = 2;
+}
+
+message CheckUserGrpc{
+  string result = 1;
 }

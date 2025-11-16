@@ -10,6 +10,7 @@
     </option>
     <option name="ignoredFiles">
       <set>
+        <option value="$PROJECT_DIR$/AuthService/pom.xml" />
         <option value="$PROJECT_DIR$/Proto/pom.xml" />
         <option value="$PROJECT_DIR$/library/pom.xml" />
       </set>

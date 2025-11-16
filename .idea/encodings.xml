@@ -4,6 +4,10 @@
     <file url="file://$APPLICATION_HOME_DIR$/bin/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ApiGateway/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ApiGateway/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/ApiGateway/target/generated-sources/protobuf/grpc-java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/ApiGateway/target/generated-sources/protobuf/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/AuthService/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/AuthService/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/OrderService/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/OrderService/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/OrderService/target/generated-sources/protobuf/grpc-java" charset="UTF-8" />
@@ -18,6 +22,8 @@
     <file url="file://$PROJECT_DIR$/ProductService/target/generated-sources/protobuf/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Proto/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Proto/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Recommendation/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Recommendation/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Review/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Review/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ShoppingCartService/src/main/java" charset="UTF-8" />

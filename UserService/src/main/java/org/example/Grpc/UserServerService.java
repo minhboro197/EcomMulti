@@ -2,10 +2,13 @@ package org.example.Grpc;
 
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.server.service.GrpcService;
+import org.apache.catalina.User;
 import org.example.Service.UserService;
 import org.example.Users;
+import user.CheckUserGrpc;
 import user.UserIdRequestGrpc;
 import user.UserIdResponseGrpc;
 import user.UserServiceGrpc;
@@ -31,5 +34,28 @@ public class UserServerService extends UserServiceGrpc.UserServiceImplBase{
                     .withDescription("User with email" + userIdRequestGrpc.getEmail() + "not found")
                     .asRuntimeException());
         }
+    }
+
+    @Override
+    public void getUserOrCreateNew(UserIdRequestGrpc userIdRequestGrpc, StreamObserver<CheckUserGrpc> responseGrpcStreamObserver){
+        try {
+            Users user =  userService.getUserByEmail(userIdRequestGrpc.getEmail());
+        }catch (EntityNotFoundException e){
+            Users newUser = new Users();
+            newUser.setEmail(userIdRequestGrpc.getEmail());
+            newUser.setPassword("oauthUser");
+            newUser.setRoles("ROLE_USER");
+            Users createdUser =  userService.createUser(newUser);
+            if(createdUser != null){
+                responseGrpcStreamObserver.onNext(CheckUserGrpc.newBuilder().setResult("created").build());
+                responseGrpcStreamObserver.onCompleted();
+            }
+            responseGrpcStreamObserver.onError(Status.INTERNAL
+                    .withDescription("error")
+                    .asRuntimeException());
+        }
+
+        responseGrpcStreamObserver.onNext(CheckUserGrpc.newBuilder().setResult("existed").build());
+        responseGrpcStreamObserver.onCompleted();
     }
 }

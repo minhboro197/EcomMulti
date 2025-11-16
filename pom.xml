@@ -23,6 +23,7 @@
         <module>ApiGateway</module>
         <module>PaymentService</module>
         <module>Review</module>
+        <module>Recommendation</module>
     </modules>
 
 </project>
